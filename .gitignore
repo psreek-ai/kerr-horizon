@@ -1,0 +1,12 @@
+# Compiled binaries and object files
+kerr_raytracer
+*.o
+*.out
+
+# Raw uncompressed raytracer outputs (keep converted PNGs in assets/)
+*.ppm
+
+# OS / Editor artifacts
+.DS_Store
+*.swp
+*~

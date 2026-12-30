@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kerr Horizon — Exact Spinning Black Hole Geodesic Observatory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-card-subtle: #f8fafd;
+      --bg-inset: #eef2f8;
+      --border-subtle: #dce3ef;
+      --border-strong: #c2cde0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --accent-warm: #d97706;
+      --shadow-card: 0 10px 30px -12px rgba(15, 23, 42, 0.10);
+      --slider-track: #cbd5e1;
+      --canvas-bg: #05070d;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-page: #070b14;
+        --bg-card: #0e1525;
+        --bg-card-subtle: #111b2e;
+        --bg-inset: #162238;
+        --border-subtle: #1e2d48;
+        --border-strong: #2d4368;
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #8ea3c2;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.14);
+        --accent-warm: #fbbf24;
+        --shadow-card: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+        --slider-track: #253654;
+        --canvas-bg: #03050a;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg-page: #070b14;
+      --bg-card: #0e1525;
+      --bg-card-subtle: #111b2e;
+      --bg-inset: #162238;
+      --border-subtle: #1e2d48;
+      --border-strong: #2d4368;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8ea3c2;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-warm: #fbbf24;
+      --shadow-card: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+      --slider-track: #253654;
+      --canvas-bg: #03050a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-subtle {
+      background-color: var(--bg-card-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .inset-box {
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--slider-track);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .preset-btn {
+      background-color: var(--bg-inset);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .preset-btn.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .toggle-pill {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: var(--slider-track);
+      transition: background-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-pill[aria-checked="true"] {
+      background-color: var(--accent);
+    }
+
+    .toggle-pill[aria-checked="true"]::after {
+      transform: translateX(18px);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-2.5 w-2.5 rounded-full" style="background: var(--accent); box-shadow: 0 0 12px var(--accent);"></span>
+          <span class="mono text-xs uppercase tracking-widest font-semibold" style="color: var(--accent);">
+            Exact General Relativity · G = c = M = 1
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">
+          Kerr Horizon Observatory
+        </h1>
+        <p class="text-sm mt-1" style="color: var(--text-secondary);">
+          Real-time Hamiltonian null geodesic raytracer for spinning Kerr black holes with relativistic Doppler beaming &amp; Bardeen critical curve analysis.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5 self-start sm:self-center">
+        <button id="themeToggle" type="button"
+          class="preset-btn px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5"
+          title="Toggle light/dark theme">
+          <span id="themeIcon">◐</span>
+          <span id="themeLabel">Theme</span>
+        </button>
+        <a href="https://github.com/psreek-ai/kerr-horizon" target="_blank" rel="noopener noreferrer"
+          class="preset-btn px-3.5 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <span>Source &amp; C++17 Engine</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Grid: Observatory Viewport + Control Deck -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Interactive Raytraced Viewport -->
+      <section class="lg:col-span-8 card rounded-2xl overflow-hidden">
+        <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b" style="border-color: var(--border-subtle);">
+          <div class="flex items-center gap-2.5">
+            <span id="renderBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs mono font-medium"
+              style="background: var(--accent-soft); color: var(--accent);">
+              <span id="renderDot" class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
+              <span id="renderStatus">Ready</span>
+            </span>
+            <span id="cursorReadout" class="mono text-xs hidden sm:inline" style="color: var(--text-muted);">
+              Hover viewport for Bardeen (α, β) impact parameters
+            </span>
+          </div>
+          <div class="mono text-xs" style="color: var(--text-muted);">
+            <span id="resLabel">640×360</span> · RK4 Mino-Time
+          </div>
+        </div>
+
+        <!-- Stacked Canvases: Raytraced Pixels + Analytical Bardeen Overlay -->
+        <div id="viewportWrap" class="relative w-full aspect-video select-none cursor-crosshair" style="background: var(--canvas-bg);">
+          <canvas id="rayCanvas" class="w-full h-full block"></canvas>
+          <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full pointer-events-none block"></canvas>
+
+          <!-- Subtle corner telemetry HUD -->
+          <div class="absolute bottom-3 left-3 px-2.5 py-1.5 rounded-lg text-[11px] mono backdrop-blur-md pointer-events-none"
+            style="background: rgba(6, 10, 18, 0.72); color: #dbeafe; border: 1px solid rgba(148, 163, 184, 0.22);">
+            <span id="hudSummary">a/M = 0.998 · θ₀ = 83° · g⁴ Beaming ON</span>
+          </div>
+          <div class="absolute bottom-3 right-3 px-2.5 py-1.5 rounded-lg text-[11px] mono backdrop-blur-md pointer-events-none hidden sm:block"
+            style="background: rgba(6, 10, 18, 0.72); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.22);">
+            ← Approaching (Blueshifted) &nbsp;|&nbsp; Receding (Redshifted) →
+          </div>
+        </div>
+
+        <!-- Live Relativistic Telemetry Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x border-t"
+          style="border-color: var(--border-subtle); --tw-divide-opacity: 1;">
+          <div class="p-3.5" style="border-color: var(--border-subtle);">
+            <div class="text-[11px] uppercase tracking-wider font-medium" style="color: var(--text-muted);">Event Horizon r₊</div>
+            <div id="valHorizon" class="mono text-lg font-bold mt-0.5">1.0632 M</div>
+            <div class="text-[11px] mono mt-0.5" style="color: var(--text-muted);">1 + √(1 − a²)</div>
+          </div>
+          <div class="p-3.5" style="border-color: var(--border-subtle);">
+            <div class="text-[11px] uppercase tracking-wider font-medium" style="color: var(--text-muted);">Ergosphere r_ergo</div>
+            <div id="valErgo" class="mono text-lg font-bold mt-0.5">2.0000 M</div>
+            <div id="valErgoObs" class="text-[11px] mono mt-0.5" style="color: var(--text-muted);">θ₀: 1.9926 M</div>
+          </div>
+          <div class="p-3.5" style="border-color: var(--border-subtle);">
+            <div class="text-[11px] uppercase tracking-wider font-medium" style="color: var(--text-muted);">Prograde ISCO</div>
+            <div id="valIsco" class="mono text-lg font-bold mt-0.5" style="color: var(--accent-warm);">1.2370 M</div>
+            <div class="text-[11px] mono mt-0.5" style="color: var(--text-muted);">Inner disk edge</div>
+          </div>
+          <div class="p-3.5" style="border-color: var(--border-subtle);">
+            <div class="text-[11px] uppercase tracking-wider font-medium" style="color: var(--text-muted);">Centroid Shift Δα</div>
+            <div id="valShift" class="mono text-lg font-bold mt-0.5" style="color: var(--accent);">+2.43 M</div>
+            <div id="valExtents" class="text-[11px] mono mt-0.5" style="color: var(--text-muted);">[−2.12, +6.99] M</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Controls & Physics Panel -->
+      <aside class="lg:col-span-4 space-y-5">
+
+        <!-- Control Card -->
+        <div class="card rounded-2xl p-5 space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">
+              Spacetime Parameters
+            </h2>
+            <button id="resetBtn" type="button" class="text-xs font-medium hover:underline" style="color: var(--accent);">
+              Reset (Thorne Limit)
+            </button>
+          </div>
+
+          <!-- Spin Slider -->
+          <div>
+            <div class="flex items-baseline justify-between mb-2">
+              <label for="spinSlider" class="text-sm font-medium">Dimensionless Spin <span class="mono">a/M</span></label>
+              <span id="spinValue" class="mono text-base font-bold" style="color: var(--accent);">0.998</span>
+            </div>
+            <input id="spinSlider" type="range" min="0" max="0.998" step="0.002" value="0.998" />
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <button type="button" class="preset-btn spin-preset px-2.5 py-1 rounded-md text-xs mono" data-spin="0">0.000 Schw.</button>
+              <button type="button" class="preset-btn spin-preset px-2.5 py-1 rounded-md text-xs mono" data-spin="0.700">0.700</button>
+              <button type="button" class="preset-btn spin-preset px-2.5 py-1 rounded-md text-xs mono" data-spin="0.900">0.900</button>
+              <button type="button" class="preset-btn spin-preset px-2.5 py-1 rounded-md text-xs mono active" data-spin="0.998">0.998 Thorne</button>
+            </div>
+          </div>
+
+          <!-- Inclination Slider -->
+          <div class="pt-2 border-t" style="border-color: var(--border-subtle);">
+            <div class="flex items-baseline justify-between mb-2">
+              <label for="inclSlider" class="text-sm font-medium">Observer Inclination <span class="mono">θ₀</span></label>
+              <span id="inclValue" class="mono text-base font-bold" style="color: var(--accent);">83°</span>
+            </div>
+            <input id="inclSlider" type="range" min="5" max="89" step="1" value="83" />
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <button type="button" class="preset-btn incl-preset px-2.5 py-1 rounded-md text-xs mono" data-incl="15">15° Face-on</button>
+              <button type="button" class="preset-btn incl-preset px-2.5 py-1 rounded-md text-xs mono" data-incl="60">60° Mid</button>
+              <button type="button" class="preset-btn incl-preset px-2.5 py-1 rounded-md text-xs mono active" data-incl="83">83° Edge-on</button>
+              <button type="button" class="preset-btn incl-preset px-2.5 py-1 rounded-md text-xs mono" data-incl="89">89° Equator</button>
+            </div>
+          </div>
+
+          <!-- Toggles -->
+          <div class="pt-3 border-t space-y-3.5" style="border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-medium">Relativistic Doppler Beaming</div>
+                <div class="text-xs" style="color: var(--text-muted);">Liouville <span class="mono">I_obs = g⁴ I_emit</span> &amp; color shift</div>
+              </div>
+              <button id="dopplerToggle" type="button" role="switch" aria-checked="true" class="toggle-pill"></button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-medium">Bardeen Analytical Shadow Curve</div>
+                <div class="text-xs" style="color: var(--text-muted);">Exact spherical photon orbit boundary</div>
+              </div>
+              <button id="bardeenToggle" type="button" role="switch" aria-checked="true" class="toggle-pill"></button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-medium">Lensed Background Starfield</div>
+                <div class="text-xs" style="color: var(--text-muted);">Gravitational Einstein-ring deflection</div>
+              </div>
+              <button id="starsToggle" type="button" role="switch" aria-checked="true" class="toggle-pill"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Physics Notes Card -->
+        <div class="card-subtle rounded-2xl p-5 space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">
+            Hamiltonian Formulation &amp; Conservation
+          </h3>
+          <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+            Every pixel traces an exact null geodesic of the Boyer-Lindquist Kerr metric using inverse-radius Mino-time RK4 (<span class="mono">u = 1/r</span>), integrating canonical momenta without clamping the null shell or Carter constant <span class="mono">Q</span>.
+          </p>
+          <div class="inset-box rounded-xl p-3 mono text-[11px] leading-relaxed space-y-1" style="color: var(--text-primary);">
+            <div>g<sup>μν</sup>p<sub>μ</sub>p<sub>ν</sub> = 0 &nbsp;<span style="color: var(--text-muted);">(C++ verified &lt; 5.7×10⁻¹¹)</span></div>
+            <div>Q = p<sub>θ</sub>² + cos²θ (L<sub>z</sub>²/sin²θ − a²E²)</div>
+            <div>g = √(1 − 3/r + 2a r<sup>−3/2</sup>) / (1 + (a − L<sub>z</sub>)r<sup>−3/2</sup>)</div>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+            At <span class="mono">a/M = 0.998</span>, frame dragging pulls the prograde photon orbit down to <span class="mono">1.074 M</span>, flattening the left shadow edge into a D-shape and shifting its centroid rightward by <span class="mono">+2.44 M</span>.
+          </p>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-10 pt-5 border-t flex flex-col sm:flex-row items-center justify-between gap-2 text-xs"
+      style="border-color: var(--border-subtle); color: var(--text-muted);">
+      <div>
+        Kerr Horizon · Zero-dependency C++17 &amp; client-side exact geodesic raytracer.
+      </div>
+      <div>
+        <a href="https://github.com/psreek-ai/kerr-horizon" target="_blank" rel="noopener noreferrer"
+          class="font-medium hover:underline" style="color: var(--accent);">
+          github.com/psreek-ai/kerr-horizon
+        </a>
+      </div>
+    </footer>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PI = Math.PI;
+  const DEG2RAD = PI / 180.0;
+
+  // =========================================================================
+  // Theme Toggle (Respects prefers-color-scheme + manual override)
+  // =========================================================================
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const themeLabel = document.getElementById('themeLabel');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function currentTheme() {
+    const explicit = root.getAttribute('data-theme');
+    if (explicit) return explicit;
+    return prefersDark.matches ? 'dark' : 'light';
+  }
+  function syncThemeUI() {
+    const dark = currentTheme() === 'dark';
+    themeLabel.textContent = dark ? 'Light' : 'Dark';
+  }
+  themeBtn.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    syncThemeUI();
+  });
+  syncThemeUI();
+
+  // =========================================================================
+  // Exact Kerr Metric Analytical Formulas (G = c = M = 1)
+  // =========================================================================
+  function eventHorizon(a) {
+    return 1.0 + Math.sqrt(Math.max(0.0, 1.0 - a * a));
+  }
+
+  function ergosphereRadius(a, theta) {
+    const c = Math.cos(theta);
+    return 1.0 + Math.sqrt(Math.max(0.0, 1.0 - a * a * c * c));
+  }
+
+  function iscoRadius(a) {
+    const a2 = a * a;
+    const z1 = 1.0 + Math.cbrt(Math.max(0.0, 1.0 - a2)) *
+      (Math.cbrt(1.0 + a) + Math.cbrt(Math.max(0.0, 1.0 - a)));
+    const z2 = Math.sqrt(3.0 * a2 + z1 * z1);
+    return 3.0 + z2 - Math.sqrt(Math.max(0.0, (3.0 - z1) * (3.0 + z1 + 2.0 * z2)));
+  }
+
+  function equatorialPhotonOrbit(a, prograde) {
+    const arg = Math.max(-1.0, Math.min(1.0, prograde ? -a : a));
+    return 2.0 * (1.0 + Math.cos((2.0 / 3.0) * Math.acos(arg)));
+  }
+
+  function computeBardeenCurve(a, theta0, samples = 320) {
+    if (Math.abs(a) < 1e-6) {
+      const bc = 3.0 * Math.sqrt(3.0);
+      const pts = [];
+      for (let i = 0; i <= samples; i++) {
+        const p = (2.0 * PI * i) / samples;
+        pts.push([bc * Math.cos(p), bc * Math.sin(p)]);
+      }
+      return { pts, amin: -bc, amax: bc, bmax: bc };
+    }
+
+    const sin0 = Math.sin(theta0);
+    const cos0 = Math.cos(theta0);
+    const cot0 = cos0 / sin0;
+    const a2 = a * a;
+
+    const rpMin = equatorialPhotonOrbit(a, true);
+    const rpMax = equatorialPhotonOrbit(a, false);
+
+    function evalRp(rp) {
+      const denom = a * (rp - 1.0);
+      const xi = -(rp * rp * (rp - 3.0) + a2 * (rp + 1.0)) / denom;
+      const eta = -(rp * rp * rp * (rp * (rp - 3.0) * (rp - 3.0) - 4.0 * a2)) / (denom * denom);
+      const alpha = -xi / sin0;
+      const beta2 = eta + a2 * cos0 * cos0 - xi * xi * cot0 * cot0;
+      return { alpha, beta2 };
+    }
+
+    // Bracket exact interval where beta^2 >= 0
+    const Nscan = 2400;
+    let firstPos = -1, lastPos = -1;
+    let prevR = rpMin, prevV = evalRp(rpMin).beta2;
+    for (let i = 1; i <= Nscan; i++) {
+      const r = rpMin + (rpMax - rpMin) * (i / Nscan);
+      const v = evalRp(r).beta2;
+      if (v >= 0) {
+        if (firstPos < 0) {
+          if (prevV < 0) {
+            let lo = prevR, hi = r;
+            for (let k = 0; k < 32; k++) {
+              const mid = 0.5 * (lo + hi);
+              if (evalRp(mid).beta2 >= 0) hi = mid; else lo = mid;
+            }
+            firstPos = hi;
+          } else {
+            firstPos = rpMin;
+          }
+        }
+        lastPos = r;
+      } else if (firstPos >= 0 && prevV >= 0) {
+        let lo = prevR, hi = r;
+        for (let k = 0; k < 32; k++) {
+          const mid = 0.5 * (lo + hi);
+          if (evalRp(mid).beta2 >= 0) lo = mid; else hi = mid;
+        }
+        lastPos = lo;
+        break;
+      }
+      prevR = r;
+      prevV = v;
+    }
+
+    if (firstPos < 0) return { pts: [], amin: 0, amax: 0, bmax: 0 };
+
+    const upper = [];
+    const lower = [];
+    let amin = 1e9, amax = -1e9, bmax = 0;
+    for (let i = 0; i <= samples; i++) {
+      const u = 0.5 * (1.0 - Math.cos(PI * i / samples));
+      const rp = firstPos + (lastPos - firstPos) * u;
+      const { alpha, beta2 } = evalRp(rp);
+      const b = beta2 > 0 ? Math.sqrt(beta2) : 0.0;
+      if (alpha < amin) amin = alpha;
+      if (alpha > amax) amax = alpha;
+      if (b > bmax) bmax = b;
+      upper.push([alpha, b]);
+      lower.push([alpha, -b]);
+    }
+    const pts = upper.concat(lower.reverse());
+    return { pts, amin, amax, bmax };
+  }
+
+  // =========================================================================
+  // Blackbody RGB + ACES Filmic Tone Mapping + Disk Emissivity
+  // =========================================================================
+  function blackbodyRGB(tempK, out) {
+    const T = Math.max(700.0, Math.min(45000.0, tempK)) * 0.01;
+    let r, g, b;
+    if (T <= 66.0) {
+      r = 1.0;
+      g = Math.max(0.0, Math.min(1.0, (99.4708025861 * Math.log(Math.max(1.0, T)) - 161.1195681661) / 255.0));
+      b = T <= 19.0 ? 0.0 : Math.max(0.0, Math.min(1.0, (138.5177312231 * Math.log(T - 10.0) - 305.0447927307) / 255.0));
+    } else {
+      r = Math.max(0.0, Math.min(1.0, (329.698727446 * Math.pow(T - 60.0, -0.1332047592)) / 255.0));
+      g = Math.max(0.0, Math.min(1.0, (288.1221695283 * Math.pow(T - 60.0, -0.0755148492)) / 255.0));
+      b = 1.0;
+    }
+    if (tempK < 1800.0) {
+      const f = Math.max(0.15, Math.min(1.0, (tempK - 700.0) / 1100.0));
+      r *= (0.45 + 0.55 * f);
+      g *= f * f;
+      b *= f * f * f;
+    }
+    out[0] = r; out[1] = g; out[2] = b;
+  }
+
+  function hash2d(ix, iy) {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295.0;
+  }
+
+  function smoothNoise(x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const fx = x - ix, fy = y - iy;
+    const ux = fx * fx * (3.0 - 2.0 * fx);
+    const uy = fy * fy * (3.0 - 2.0 * fy);
+    const a = hash2d(ix, iy);
+    const b = hash2d(ix + 1, iy);
+    const c = hash2d(ix, iy + 1);
+    const d = hash2d(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+
+  function fbmDisk(r, phi) {
+    const spiral = phi + 4.8 * Math.log(Math.max(1.0, r));
+    const sx = Math.cos(spiral), sy = Math.sin(spiral);
+    let val = 0.0, amp = 0.5, freq = 1.0;
+    for (let i = 0; i < 3; i++) {
+      val += amp * smoothNoise(r * 0.85 * freq + 2.3 * sx * freq, 2.3 * sy * freq + i * 7.1);
+      freq *= 2.05;
+      amp *= 0.5;
+    }
+    return val;
+  }
+
+  function acesSrgb8(v) {
+    const x = v > 0 ? v : 0;
+    let c = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+    if (c > 1.0) c = 1.0;
+    return (Math.pow(c, 1.0 / 2.2) * 255.0 + 0.5) | 0;
+  }
+
+  const tmpCol = [0, 0, 0];
+
+  // =========================================================================
+  // Exact Inverse-Radius Mino-Time RK4 Raytracer (Zero-Alloc Hot Loop)
+  // =========================================================================
+  const FOV_HALF_Y = 9.5;
+  const R_OUT = 18.0;
+
+  function tracePixel(alpha, beta, a, a2, rPlus, uCapture, rIsco, sin0, cos0, theta0, enableDoppler, enableStars, outRGB) {
+    const Lz = -alpha * sin0;
+    const Lz2 = Lz * Lz;
+    const hasLz = Math.abs(Lz) > 1e-14;
+    const LzMinusA = Lz - a;
+    const LzMinusASq = LzMinusA * LzMinusA;
+    const a_aMinusLz = a * (a - Lz);
+
+    let u = 0.0;
+    let th = theta0;
+    let phi = 0.0;
+    let vu = -1.0;
+    let pth = beta;
+
+    let accR = 0.0, accG = 0.0, accB = 0.0;
+    let trans = 1.0;
+    let crossings = 0;
+    const eq = 0.5 * PI;
+
+    for (let step = 0; step < 650; step++) {
+      const pu = u, pth0 = th, pphi = phi;
+      const uPos = u > 0.0 ? u : 0.0;
+      const sinTh = Math.max(1e-5, Math.abs(Math.sin(th)));
+      const DuStep = Math.max(1e-5, 1.0 - 2.0 * uPos + a2 * uPos * uPos);
+
+      // Adaptive step size
+      const distU = Math.max(1e-4, (1.0 / rPlus) - uPos);
+      const h_u = 0.028 * Math.sqrt(distU + 0.04) / (Math.abs(vu) + 0.6);
+      const h_phi = 0.055 * DuStep / (uPos * Math.abs(2.0 * a - a2 * Lz * uPos) + DuStep);
+      const h_th = 0.055 * sinTh / (Math.abs(pth) + Math.abs(Lz) / sinTh + 1.0);
+      let h = h_u < h_phi ? h_u : h_phi;
+      if (h_th < h) h = h_th;
+      if (h > 0.024) h = 0.024;
+      if (h < 4e-5) h = 4e-5;
+
+      // Inline RK4 stages (dir = -1 for backward tracing)
+      // Stage 1
+      let s1 = Math.sin(th), c1 = Math.cos(th), s12 = s1 * s1;
+      let is12 = (hasLz && s12 > 1e-20) ? (1.0 / s12) : 0.0;
+      let K1 = pth * pth + c1 * c1 * (Lz2 * is12 - a2) + LzMinusASq;
+      let u12 = u * u, Du1 = 1.0 - 2.0 * u + a2 * u12, W1 = 1.0 + a_aMinusLz * u12;
+      let k1u = -vu;
+      let k1th = -pth;
+      let k1ph = -((u * (2.0 * a - a2 * Lz * u)) / Du1 + Lz * is12);
+      let k1vu = -(2.0 * a_aMinusLz * u * W1 - (u - 3.0 * u12 + 2.0 * a2 * u12 * u) * K1);
+      let k1pt = -(c1 * s1 * (Lz2 * is12 * is12 - a2));
+
+      // Stage 2
+      let hh = 0.5 * h;
+      let u2 = u + hh * k1u, th2 = th + hh * k1th, vu2 = vu + hh * k1vu, pt2 = pth + hh * k1pt;
+      let s2 = Math.sin(th2), c2 = Math.cos(th2), s22 = s2 * s2;
+      let is22 = (hasLz && s22 > 1e-20) ? (1.0 / s22) : 0.0;
+      let K2 = pt2 * pt2 + c2 * c2 * (Lz2 * is22 - a2) + LzMinusASq;
+      let u22 = u2 * u2, Du2 = 1.0 - 2.0 * u2 + a2 * u22, W2 = 1.0 + a_aMinusLz * u22;
+      let k2u = -vu2;
+      let k2th = -pt2;
+      let k2ph = -((u2 * (2.0 * a - a2 * Lz * u2)) / Du2 + Lz * is22);
+      let k2vu = -(2.0 * a_aMinusLz * u2 * W2 - (u2 - 3.0 * u22 + 2.0 * a2 * u22 * u2) * K2);
+      let k2pt = -(c2 * s2 * (Lz2 * is22 * is22 - a2));
+
+      // Stage 3
+      let u3 = u + hh * k2u, th3 = th + hh * k2th, vu3 = vu + hh * k2vu, pt3 = pth + hh * k2pt;
+      let s3 = Math.sin(th3), c3 = Math.cos(th3), s32 = s3 * s3;
+      let is32 = (hasLz && s32 > 1e-20) ? (1.0 / s32) : 0.0;
+      let K3 = pt3 * pt3 + c3 * c3 * (Lz2 * is32 - a2) + LzMinusASq;
+      let u32 = u3 * u3, Du3 = 1.0 - 2.0 * u3 + a2 * u32, W3 = 1.0 + a_aMinusLz * u32;
+      let k3u = -vu3;
+      let k3th = -pt3;
+      let k3ph = -((u3 * (2.0 * a - a2 * Lz * u3)) / Du3 + Lz * is32);
+      let k3vu = -(2.0 * a_aMinusLz * u3 * W3 - (u3 - 3.0 * u32 + 2.0 * a2 * u32 * u3) * K3);
+      let k3pt = -(c3 * s3 * (Lz2 * is32 * is32 - a2));
+
+      // Stage 4
+      let u4 = u + h * k3u, th4 = th + h * k3th, vu4 = vu + h * k3vu, pt4 = pth + h * k3pt;
+      let s4 = Math.sin(th4), c4 = Math.cos(th4), s42 = s4 * s4;
+      let is42 = (hasLz && s42 > 1e-20) ? (1.0 / s42) : 0.0;
+      let K4 = pt4 * pt4 + c4 * c4 * (Lz2 * is42 - a2) + LzMinusASq;
+      let u42 = u4 * u4, Du4 = 1.0 - 2.0 * u4 + a2 * u42, W4 = 1.0 + a_aMinusLz * u42;
+      let k4u = -vu4;
+      let k4th = -pt4;
+      let k4ph = -((u4 * (2.0 * a - a2 * Lz * u4)) / Du4 + Lz * is42);
+      let k4vu = -(2.0 * a_aMinusLz * u4 * W4 - (u4 - 3.0 * u42 + 2.0 * a2 * u42 * u4) * K4);
+      let k4pt = -(c4 * s4 * (Lz2 * is42 * is42 - a2));
+
+      const c6 = h / 6.0;
+      u   += c6 * (k1u  + 2.0 * k2u  + 2.0 * k3u  + k4u);
+      th  += c6 * (k1th + 2.0 * k2th + 2.0 * k3th + k4th);
+      phi += c6 * (k1ph + 2.0 * k2ph + 2.0 * k3ph + k4ph);
+      vu  += c6 * (k1vu + 2.0 * k2vu + 2.0 * k3vu + k4vu);
+      pth += c6 * (k1pt + 2.0 * k2pt + 2.0 * k3pt + k4pt);
+
+      if (th < 0.0) { th = -th; pth = -pth; phi += PI; }
+      else if (th > PI) { th = 2.0 * PI - th; pth = -pth; phi += PI; }
+
+      // Equatorial plane crossing check
+      const d0 = pth0 - eq;
+      const d1 = th - eq;
+      if ((d0 <= 0.0 && d1 > 0.0) || (d0 >= 0.0 && d1 < 0.0)) {
+        const frac = Math.abs(d0) / (Math.abs(d0) + Math.abs(d1) + 1e-30);
+        const uHit = pu + frac * (u - pu);
+        if (uHit > 1e-5) {
+          const rHit = 1.0 / uHit;
+          if (rHit >= rIsco && rHit <= R_OUT) {
+            const phiHit = pphi + frac * (phi - pphi);
+            const x = rIsco / rHit;
+            const innerT = Math.max(0.0, 1.0 - Math.sqrt(x));
+            let outerT = Math.max(0.0, Math.min(1.0, (R_OUT - rHit) / (0.42 * R_OUT)));
+            outerT = outerT * outerT * (3.0 - 2.0 * outerT);
+            outerT *= outerT;
+            const rNorm = rHit / rIsco;
+            const radialExp = a > 0.5 ? -1.48 : -2.15;
+            const ntFlux = Math.pow(rNorm, radialExp) * Math.pow(innerT + 0.05, 0.55) * outerT;
+
+            const turb = fbmDisk(rHit, phiHit);
+            const sw = 0.5 + 0.5 * Math.sin(2.0 * phiHit + 7.2 * Math.log(rHit) + 2.4 * turb);
+            const rw = 0.5 + 0.5 * Math.sin(3.2 * rHit + 1.6 * turb);
+            const dens = (0.45 + 0.65 * turb) * (0.68 + 0.32 * sw) * (0.84 + 0.16 * rw);
+
+            const Tbase = a > 0.5 ? 6000.0 : 5300.0;
+            const Temit = Tbase * Math.pow(Math.max(1e-4, ntFlux * (0.72 + 0.55 * dens)), 0.22);
+
+            let g = 1.0;
+            if (enableDoppler) {
+              const rm15 = Math.pow(rHit, -1.5);
+              const rad = 1.0 - 3.0 / rHit + 2.0 * a * rm15;
+              const den = 1.0 + (a - Lz) * rm15;
+              g = (rad > 1e-8 && den > 1e-5) ? Math.sqrt(rad) / den : 0.05;
+              if (g < 0.05) g = 0.05;
+              if (g > 3.2) g = 3.2;
+            }
+
+            const g4 = g * g * g * g;
+            blackbodyRGB(Temit * g, tmpCol);
+            const orderBoost = crossings === 0 ? 1.0 : (crossings === 1 ? 1.45 : 2.65);
+            const baseGain = a > 0.5 ? 3.8 : 4.4;
+            const inten = baseGain * ntFlux * dens * g4 * orderBoost * trans;
+            accR += tmpCol[0] * inten;
+            accG += tmpCol[1] * inten;
+            accB += tmpCol[2] * inten;
+
+            let op = Math.max(0.0, Math.min(0.80, (0.52 * Math.sqrt(ntFlux) + 0.16) * dens * outerT));
+            if (crossings >= 1) op = Math.min(0.92, op * 1.15);
+            trans *= (1.0 - op);
+            crossings++;
+            if (trans < 0.01) break;
+          }
+        }
+      }
+
+      if (u >= uCapture) {
+        break;
+      }
+      if (u <= 0.0 && vu > 0.0) {
+        if (enableStars && trans > 0.015) {
+          const frac = pu / (pu - u + 1e-30);
+          const thInf = pth0 + frac * (th - pth0);
+          let phInf = (pphi + frac * (phi - pphi)) % (2.0 * PI);
+          if (phInf < 0) phInf += 2.0 * PI;
+          const su = phInf / (2.0 * PI);
+          const sv = thInf / PI;
+          const gal = Math.exp(-Math.pow((sv - 0.5) * 6.5, 2.0));
+          const neb = smoothNoise(su * 16.0, sv * 9.0) * smoothNoise(su * 36.0 + 3.1, sv * 20.0);
+          accR += (0.003 + 0.009 * gal * neb) * trans;
+          accG += (0.005 + 0.011 * gal * neb) * trans;
+          accB += (0.011 + 0.020 * gal * neb) * trans;
+
+          const gu = su * 320.0, gv = sv * 160.0;
+          const iu = Math.floor(gu), iv = Math.floor(gv);
+          const hStar = hash2d(iu, iv);
+          if (hStar > 0.966) {
+            const dx = (gu - iu) - (0.22 + 0.56 * hash2d(iu + 101, iv + 37));
+            const dy = (gv - iv) - (0.22 + 0.56 * hash2d(iu + 211, iv + 73));
+            const star = Math.exp(-(dx * dx + dy * dy) * 120.0);
+            const mag = Math.pow((hStar - 0.966) / 0.034, 1.75) * 1.4 * trans;
+            blackbodyRGB(3600.0 + 10500.0 * hash2d(iu + 17, iv + 89), tmpCol);
+            accR += tmpCol[0] * star * mag;
+            accG += tmpCol[1] * star * mag;
+            accB += tmpCol[2] * star * mag;
+          }
+        }
+        break;
+      }
+    }
+
+    outRGB[0] = acesSrgb8(accR);
+    outRGB[1] = acesSrgb8(accG);
+    outRGB[2] = acesSrgb8(accB);
+  }
+
+  // =========================================================================
+  // Application State & Progressive Renderer
+  // =========================================================================
+  const state = {
+    spin: 0.998,
+    inclDeg: 83,
+    doppler: true,
+    bardeen: true,
+    stars: true,
+    centerAlpha: 0.0 // Centered at alpha = 0 so frame-dragging rightward shift is directly visible!
+  };
+
+  const rayCanvas = document.getElementById('rayCanvas');
+  const rayCtx = rayCanvas.getContext('2d', { alpha: false });
+  const overlayCanvas = document.getElementById('overlayCanvas');
+  const overlayCtx = overlayCanvas.getContext('2d');
+
+  // Offscreen buffers for progressive stages
+  const STAGES = [
+    { w: 144, h: 81, label: 'Preview 144×81' },
+    { w: 320, h: 180, label: 'Refining 320×180' },
+    { w: 640, h: 360, label: '640×360 Crisp' }
+  ];
+  const offCanvas = document.createElement('canvas');
+  const offCtx = offCanvas.getContext('2d', { alpha: false });
+
+  let renderJob = null;
+  let rafId = null;
+  let cachedBardeen = null;
+
+  function drawBardeenOverlay() {
+    const rect = overlayCanvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(rect.width * dpr));
+    const H = Math.max(1, Math.round(rect.height * dpr));
+    if (overlayCanvas.width !== W || overlayCanvas.height !== H) {
+      overlayCanvas.width = W;
+      overlayCanvas.height = H;
+    }
+    overlayCtx.clearRect(0, 0, W, H);
+    if (!state.bardeen || !cachedBardeen || cachedBardeen.pts.length === 0) return;
+
+    const aspect = W / H;
+    const halfY = FOV_HALF_Y;
+    const halfX = halfY * aspect;
+    const toX = (a) => ((a - state.centerAlpha) / halfX * 0.5 + 0.5) * W;
+    const toY = (b) => (0.5 - (b / halfY) * 0.5) * H;
+
+    overlayCtx.save();
+
+    // Subtle origin crosshairs (alpha=0, beta=0)
+    const cx0 = toX(0), cy0 = toY(0);
+    overlayCtx.strokeStyle = 'rgba(148, 197, 255, 0.25)';
+    overlayCtx.lineWidth = Math.max(1, dpr);
+    overlayCtx.beginPath();
+    overlayCtx.moveTo(0, cy0); overlayCtx.lineTo(W, cy0);
+    overlayCtx.moveTo(cx0, 0); overlayCtx.lineTo(cx0, H);
+    overlayCtx.stroke();
+
+    // Scale tick marks every 2M along alpha axis
+    overlayCtx.strokeStyle = 'rgba(148, 197, 255, 0.45)';
+    for (let m = -14; m <= 14; m += 2) {
+      if (m === 0) continue;
+      const tx = toX(m);
+      if (tx > 12 * dpr && tx < W - 12 * dpr) {
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(tx, cy0 - 4 * dpr);
+        overlayCtx.lineTo(tx, cy0 + 4 * dpr);
+        overlayCtx.stroke();
+      }
+    }
+
+    // Bardeen analytical critical curve
+    overlayCtx.strokeStyle = 'rgba(56, 238, 255, 0.92)';
+    overlayCtx.lineWidth = 2.0 * dpr;
+    overlayCtx.setLineDash([6 * dpr, 4 * dpr]);
+    overlayCtx.beginPath();
+    const pts = cachedBardeen.pts;
+    for (let i = 0; i < pts.length; i++) {
+      const px = toX(pts[i][0]);
+      const py = toY(pts[i][1]);
+      if (i === 0) overlayCtx.moveTo(px, py);
+      else overlayCtx.lineTo(px, py);
+    }
+    overlayCtx.closePath();
+    overlayCtx.stroke();
+    overlayCtx.setLineDash([]);
+
+    // Frame-dragging centroid shift indicator
+    const ac = 0.5 * (cachedBardeen.amin + cachedBardeen.amax);
+    const xCent = toX(ac);
+    if (Math.abs(ac) > 0.05) {
+      overlayCtx.strokeStyle = 'rgba(251, 191, 36, 0.92)';
+      overlayCtx.lineWidth = 2.0 * dpr;
+      overlayCtx.beginPath();
+      overlayCtx.moveTo(cx0, cy0);
+      overlayCtx.lineTo(xCent, cy0);
+      overlayCtx.stroke();
+    }
+    // Centroid X marker
+    const s = 4.5 * dpr;
+    overlayCtx.strokeStyle = 'rgba(251, 191, 36, 0.98)';
+    overlayCtx.lineWidth = 2.0 * dpr;
+    overlayCtx.beginPath();
+    overlayCtx.moveTo(xCent - s, cy0 - s); overlayCtx.lineTo(xCent + s, cy0 + s);
+    overlayCtx.moveTo(xCent - s, cy0 + s); overlayCtx.lineTo(xCent + s, cy0 - s);
+    overlayCtx.stroke();
+
+    // Small label for Bardeen curve & shift
+    overlayCtx.font = `${Math.round(11 * dpr)}px ui-monospace, SFMono-Regular, monospace`;
+    overlayCtx.fillStyle = 'rgba(186, 245, 255, 0.92)';
+    const labelX = toX(cachedBardeen.amax) + 8 * dpr;
+    const labelY = cy0 - 8 * dpr;
+    if (labelX < W - 110 * dpr) {
+      overlayCtx.fillText(`α_max = +${cachedBardeen.amax.toFixed(2)}M`, labelX, labelY);
+    }
+    const leftX = toX(cachedBardeen.amin) - 96 * dpr;
+    if (leftX > 8 * dpr) {
+      overlayCtx.fillText(`α_min = ${cachedBardeen.amin.toFixed(2)}M`, leftX, labelY);
+    }
+
+    overlayCtx.restore();
+  }
+
+  function updateTelemetry() {
+    const a = state.spin;
+    const th0 = state.inclDeg * DEG2RAD;
+    const rPlus = eventHorizon(a);
+    const rErgoEq = ergosphereRadius(a, 0.5 * PI);
+    const rErgoObs = ergosphereRadius(a, th0);
+    const rIsco = iscoRadius(a);
+
+    cachedBardeen = computeBardeenCurve(a, th0, 280);
+    const shift = 0.5 * (cachedBardeen.amin + cachedBardeen.amax);
+
+    document.getElementById('spinValue').textContent = a.toFixed(3);
+    document.getElementById('inclValue').textContent = `${state.inclDeg}°`;
+    document.getElementById('valHorizon').textContent = `${rPlus.toFixed(4)} M`;
+    document.getElementById('valErgo').textContent = `${rErgoEq.toFixed(4)} M`;
+    document.getElementById('valErgoObs').textContent = `θ₀=${state.inclDeg}°: ${rErgoObs.toFixed(4)} M`;
+    document.getElementById('valIsco').textContent = `${rIsco.toFixed(4)} M`;
+    document.getElementById('valShift').textContent = `${shift >= 0 ? '+' : ''}${shift.toFixed(3)} M`;
+    document.getElementById('valExtents').textContent = `[${cachedBardeen.amin.toFixed(2)}, +${cachedBardeen.amax.toFixed(2)}] M`;
+
+    document.getElementById('hudSummary').textContent =
+      `a/M = ${a.toFixed(3)} · θ₀ = ${state.inclDeg}° · g⁴ Beaming ${state.doppler ? 'ON' : 'OFF'}`;
+
+    // Highlight active preset chips
+    document.querySelectorAll('.spin-preset').forEach(b => {
+      b.classList.toggle('active', Math.abs(parseFloat(b.dataset.spin) - a) < 0.0015);
+    });
+    document.querySelectorAll('.incl-preset').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.incl, 10) === state.inclDeg);
+    });
+
+    drawBardeenOverlay();
+  }
+
+  function startProgressiveRender() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    const a = state.spin;
+    const th0 = state.inclDeg * DEG2RAD;
+    const rPlus = eventHorizon(a);
+    const rIsco = iscoRadius(a);
+
+    renderJob = {
+      stageIdx: 0,
+      row: 0,
+      imgData: null,
+      a,
+      a2: a * a,
+      rPlus,
+      uCapture: 1.0 / (rPlus + 2e-3),
+      rIsco,
+      sin0: Math.sin(th0),
+      cos0: Math.cos(th0),
+      theta0: th0,
+      doppler: state.doppler,
+      stars: state.stars,
+      centerAlpha: state.centerAlpha,
+      tStart: performance.now()
+    };
+
+    initStage();
+    stepRender();
+  }
+
+  function initStage() {
+    const st = STAGES[renderJob.stageIdx];
+    offCanvas.width = st.w;
+    offCanvas.height = st.h;
+    renderJob.imgData = offCtx.createImageData(st.w, st.h);
+    renderJob.row = 0;
+
+    if (rayCanvas.width !== 640 || rayCanvas.height !== 360) {
+      rayCanvas.width = 640;
+      rayCanvas.height = 360;
+    }
+
+    document.getElementById('renderStatus').textContent = st.label;
+    document.getElementById('resLabel').textContent = `${st.w}×${st.h}`;
+  }
+
+  const pxOut = [0, 0, 0];
+
+  function stepRender() {
+    if (!renderJob) return;
+    const job = renderJob;
+    const st = STAGES[job.stageIdx];
+    const W = st.w, H = st.h;
+    const data = job.imgData.data;
+    const aspect = W / H;
+    const halfY = FOV_HALF_Y;
+    const halfX = halfY * aspect;
+
+    // Spend up to 14ms per animation frame so sliders stay buttery smooth
+    const budgetMs = job.stageIdx === 0 ? 35 : 14;
+    const t0 = performance.now();
+
+    while (job.row < H) {
+      const y = job.row;
+      const beta = (1.0 - 2.0 * (y + 0.5) / H) * halfY;
+      let idx = y * W * 4;
+      for (let x = 0; x < W; x++) {
+        const alpha = job.centerAlpha + (2.0 * (x + 0.5) / W - 1.0) * halfX;
+        tracePixel(
+          alpha, beta, job.a, job.a2, job.rPlus, job.uCapture,
+          job.rIsco, job.sin0, job.cos0, job.theta0,
+          job.doppler, job.stars, pxOut
+        );
+        data[idx]     = pxOut[0];
+        data[idx + 1] = pxOut[1];
+        data[idx + 2] = pxOut[2];
+        data[idx + 3] = 255;
+        idx += 4;
+      }
+      job.row++;
+      if (performance.now() - t0 >= budgetMs) break;
+    }
+
+    // Blit current progress
+    if (job.stageIdx === 0 || job.row === H) {
+      offCtx.putImageData(job.imgData, 0, 0);
+      rayCtx.imageSmoothingEnabled = true;
+      rayCtx.drawImage(offCanvas, 0, 0, rayCanvas.width, rayCanvas.height);
+    } else if (job.stageIdx >= 1) {
+      // Progressive top-down crisp reveal on top of previous preview
+      offCtx.putImageData(job.imgData, 0, 0, 0, 0, W, job.row);
+      const scaleY = rayCanvas.height / H;
+      rayCtx.imageSmoothingEnabled = true;
+      rayCtx.drawImage(offCanvas, 0, 0, W, job.row, 0, 0, rayCanvas.width, Math.ceil(job.row * scaleY));
+    }
+
+    if (job.row >= H) {
+      if (job.stageIdx + 1 < STAGES.length) {
+        job.stageIdx++;
+        initStage();
+        rafId = requestAnimationFrame(stepRender);
+      } else {
+        const elapsed = ((performance.now() - job.tStart) / 1000).toFixed(2);
+        document.getElementById('renderStatus').textContent = `Crisp (${elapsed}s)`;
+        renderJob = null;
+        rafId = null;
+      }
+    } else {
+      rafId = requestAnimationFrame(stepRender);
+    }
+  }
+
+  // =========================================================================
+  // Wire UI Controls & Cursor Readout
+  // =========================================================================
+  const spinSlider = document.getElementById('spinSlider');
+  const inclSlider = document.getElementById('inclSlider');
+  const dopplerToggle = document.getElementById('dopplerToggle');
+  const bardeenToggle = document.getElementById('bardeenToggle');
+  const starsToggle = document.getElementById('starsToggle');
+  const resetBtn = document.getElementById('resetBtn');
+  const viewportWrap = document.getElementById('viewportWrap');
+  const cursorReadout = document.getElementById('cursorReadout');
+
+  function onParamChange() {
+    updateTelemetry();
+    startProgressiveRender();
+  }
+
+  spinSlider.addEventListener('input', () => {
+    state.spin = parseFloat(spinSlider.value);
+    onParamChange();
+  });
+
+  inclSlider.addEventListener('input', () => {
+    state.inclDeg = parseInt(inclSlider.value, 10);
+    onParamChange();
+  });
+
+  document.querySelectorAll('.spin-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.spin = parseFloat(btn.dataset.spin);
+      spinSlider.value = state.spin.toFixed(3);
+      onParamChange();
+    });
+  });
+
+  document.querySelectorAll('.incl-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.inclDeg = parseInt(btn.dataset.incl, 10);
+      inclSlider.value = String(state.inclDeg);
+      onParamChange();
+    });
+  });
+
+  dopplerToggle.addEventListener('click', () => {
+    state.doppler = !state.doppler;
+    dopplerToggle.setAttribute('aria-checked', String(state.doppler));
+    onParamChange();
+  });
+
+  bardeenToggle.addEventListener('click', () => {
+    state.bardeen = !state.bardeen;
+    bardeenToggle.setAttribute('aria-checked', String(state.bardeen));
+    drawBardeenOverlay();
+  });
+
+  starsToggle.addEventListener('click', () => {
+    state.stars = !state.stars;
+    starsToggle.setAttribute('aria-checked', String(state.stars));
+    onParamChange();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    state.spin = 0.998;
+    state.inclDeg = 83;
+    state.doppler = true;
+    state.bardeen = true;
+    state.stars = true;
+    spinSlider.value = '0.998';
+    inclSlider.value = '83';
+    dopplerToggle.setAttribute('aria-checked', 'true');
+    bardeenToggle.setAttribute('aria-checked', 'true');
+    starsToggle.setAttribute('aria-checked', 'true');
+    onParamChange();
+  });
+
+  viewportWrap.addEventListener('mousemove', (e) => {
+    const rect = viewportWrap.getBoundingClientRect();
+    const u = (e.clientX - rect.left) / rect.width;
+    const v = (e.clientY - rect.top) / rect.height;
+    const aspect = rect.width / rect.height;
+    const alpha = state.centerAlpha + (2.0 * u - 1.0) * (FOV_HALF_Y * aspect);
+    const beta = (1.0 - 2.0 * v) * FOV_HALF_Y;
+    cursorReadout.textContent = `α = ${alpha >= 0 ? '+' : ''}${alpha.toFixed(2)} M,  β = ${beta >= 0 ? '+' : ''}${beta.toFixed(2)} M`;
+  });
+
+  viewportWrap.addEventListener('mouseleave', () => {
+    cursorReadout.textContent = 'Hover viewport for Bardeen (α, β) impact parameters';
+  });
+
+  window.addEventListener('resize', drawBardeenOverlay);
+
+  // Initial render
+  updateTelemetry();
+  startProgressiveRender();
+})();
+</script>
+</body>
+</html>
